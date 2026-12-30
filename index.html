@@ -35,6 +35,24 @@
         .step-transition {
             transition: all 0.3s ease-in-out;
         }
+        .clinic-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .clinic-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--clinic-color) !important;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
+        }
+        .clinic-card:active {
+            transform: translateY(0);
+        }
+        .clinic-card .clinic-arrow {
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+        .clinic-card:hover .clinic-arrow {
+            transform: translateX(3px);
+            opacity: 1 !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased">
@@ -96,52 +114,72 @@
                     <p class="text-sm text-slate-500">選択した医院に応じて名簿が自動で表示されます。</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-3">
                     <!-- Yamagata Branch Card -->
-                    <button onclick="selectClinic('山形院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
-                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
-                            <i class="fa-solid fa-mountain text-xl"></i>
-                        </div>
-                        <span class="font-bold text-lg text-slate-800">山形院</span>
-                        <p class="text-xs text-slate-400">Yamagata Clinic</p>
-                        <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
-                            <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                    <button onclick="selectClinic('山形院')" style="--clinic-color:#00428B; border-color:#C3D6EE;" class="clinic-card group relative bg-white border-2 rounded-2xl overflow-hidden text-left shadow-sm flex items-stretch">
+                        <div class="w-[9px] shrink-0" style="background:#00428B;"></div>
+                        <div class="flex-1 px-4 py-4 sm:py-5 flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center group-hover:scale-105 transition duration-200" style="background:#DCE9F8; color:#00428B;">
+                                <i class="fa-solid fa-mountain text-lg"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="block font-bold text-lg text-slate-900 leading-snug whitespace-nowrap">山形院</span>
+                                <p class="text-xs text-slate-500 mt-0.5 whitespace-nowrap">Yamagata Clinic</p>
+                            </div>
+                            <div class="clinic-arrow shrink-0 opacity-65" style="color:#00428B;">
+                                <i class="fa-solid fa-arrow-right text-base"></i>
+                            </div>
                         </div>
                     </button>
 
                     <!-- Tokorozawa Branch Card -->
-                    <button onclick="selectClinic('所沢院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
-                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
-                            <i class="fa-solid fa-tree text-xl"></i>
-                        </div>
-                        <span class="font-bold text-lg text-slate-800">所沢院</span>
-                        <p class="text-xs text-slate-400">Tokorozawa Clinic</p>
-                        <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
-                            <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                    <button onclick="selectClinic('所沢院')" style="--clinic-color:#0092FD; border-color:#B9E0FF;" class="clinic-card group relative bg-white border-2 rounded-2xl overflow-hidden text-left shadow-sm flex items-stretch">
+                        <div class="w-[9px] shrink-0" style="background:#0092FD;"></div>
+                        <div class="flex-1 px-4 py-4 sm:py-5 flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center group-hover:scale-105 transition duration-200" style="background:#D9EEFF; color:#0092FD;">
+                                <i class="fa-solid fa-tree text-lg"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="block font-bold text-lg text-slate-900 leading-snug whitespace-nowrap">所沢院</span>
+                                <p class="text-xs text-slate-500 mt-0.5 whitespace-nowrap">Tokorozawa Clinic</p>
+                            </div>
+                            <div class="clinic-arrow shrink-0 opacity-65" style="color:#0092FD;">
+                                <i class="fa-solid fa-arrow-right text-base"></i>
+                            </div>
                         </div>
                     </button>
 
-                    <!-- Sendai Branch Card -->
-                    <button onclick="selectClinic('仙台西口院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
-                        <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
-                            <i class="fa-solid fa-city text-xl"></i>
-                        </div>
-                        <span class="font-bold text-lg text-slate-800">仙台西口院</span>
-                        <p class="text-xs text-slate-400">Sendai West Clinic</p>
-                        <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
-                            <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                    <!-- Sendai West Branch Card -->
+                    <button onclick="selectClinic('仙台西口院')" style="--clinic-color:#009947; border-color:#B7E6CB;" class="clinic-card group relative bg-white border-2 rounded-2xl overflow-hidden text-left shadow-sm flex items-stretch">
+                        <div class="w-[9px] shrink-0" style="background:#009947;"></div>
+                        <div class="flex-1 px-4 py-4 sm:py-5 flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center group-hover:scale-105 transition duration-200" style="background:#D6F2E2; color:#009947;">
+                                <i class="fa-solid fa-city text-lg"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="block font-bold text-lg text-slate-900 leading-snug whitespace-nowrap">仙台西口院</span>
+                                <p class="text-xs text-slate-500 mt-0.5 whitespace-nowrap">Sendai West Clinic</p>
+                            </div>
+                            <div class="clinic-arrow shrink-0 opacity-65" style="color:#009947;">
+                                <i class="fa-solid fa-arrow-right text-base"></i>
+                            </div>
                         </div>
                     </button>
 
                     <!-- Sendai East Branch Card -->
-                    <button onclick="selectClinic('仙台東口院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
-                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
-                            <i class="fa-solid fa-building text-xl"></i>
-                        </div>
-                        <span class="font-bold text-lg text-slate-800">仙台東口院</span>
-                        <p class="text-xs text-slate-400">Sendai East Clinic</p>
-                        <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
-                            <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                    <button onclick="selectClinic('仙台東口院')" style="--clinic-color:#840000; border-color:#ECC0C0;" class="clinic-card group relative bg-white border-2 rounded-2xl overflow-hidden text-left shadow-sm flex items-stretch">
+                        <div class="w-[9px] shrink-0" style="background:#840000;"></div>
+                        <div class="flex-1 px-4 py-4 sm:py-5 flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center group-hover:scale-105 transition duration-200" style="background:#F7DCDE; color:#840000;">
+                                <i class="fa-solid fa-building text-lg"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="block font-bold text-lg text-slate-900 leading-snug whitespace-nowrap">仙台東口院</span>
+                                <p class="text-xs text-slate-500 mt-0.5 whitespace-nowrap">Sendai East Clinic</p>
+                            </div>
+                            <div class="clinic-arrow shrink-0 opacity-65" style="color:#840000;">
+                                <i class="fa-solid fa-arrow-right text-base"></i>
+                            </div>
                         </div>
                     </button>
                 </div>
