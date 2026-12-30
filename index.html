@@ -96,7 +96,7 @@
                     <p class="text-sm text-slate-500">選択した医院に応じて名簿が自動で表示されます。</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                     <!-- Yamagata Branch Card -->
                     <button onclick="selectClinic('山形院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
                         <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
@@ -127,7 +127,19 @@
                             <i class="fa-solid fa-city text-xl"></i>
                         </div>
                         <span class="font-bold text-lg text-slate-800">仙台西口院</span>
-                        <p class="text-xs text-slate-400">Sendai Clinic</p>
+                        <p class="text-xs text-slate-400">Sendai West Clinic</p>
+                        <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
+                            <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                        </div>
+                    </button>
+
+                    <!-- Sendai East Branch Card -->
+                    <button onclick="selectClinic('仙台東口院')" class="group relative bg-white border-2 border-slate-150 hover:border-blue-500 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-200 flex flex-col items-center justify-center space-y-3">
+                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center group-hover:scale-110 transition duration-300">
+                            <i class="fa-solid fa-building text-xl"></i>
+                        </div>
+                        <span class="font-bold text-lg text-slate-800">仙台東口院</span>
+                        <p class="text-xs text-slate-400">Sendai East Clinic</p>
                         <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition duration-200 text-blue-500">
                             <i class="fa-solid fa-circle-arrow-right text-lg"></i>
                         </div>
@@ -299,7 +311,7 @@
     <script>
         // Default state configuration for Overtime Request Form
         const DEFAULT_STATE = {
-            clinics: ["山形院", "所沢院", "仙台西口院"],
+            clinics: ["山形院", "所沢院", "仙台西口院", "仙台東口院"],
             adminPIN: "1234", 
             gasURL: "https://script.google.com/macros/s/AKfycbzIkI30Lz0nZXbkZqt5C7pDR-98YYIaUcNbD7FoFpWTG-cjovNR35eaWRdYVm3iozBs/exec",
             staff: {
@@ -317,6 +329,11 @@
                     "仙台 太郎 (テストネーム)",
                     "仙台 次郎 (テストネーム)",
                     "仙台 三郎 (テストネーム)"
+                ],
+                "仙台東口院": [
+                    "仙台東 太郎 (テストネーム)",
+                    "仙台東 次郎 (テストネーム)",
+                    "仙台東 三郎 (テストネーム)"
                 ]
             },
             fields: [
@@ -372,6 +389,7 @@
                     if (!appState.fields || !appState.staff || !appState.submissions) {
                         appState = DEFAULT_STATE;
                     }
+                    appState.clinics = DEFAULT_STATE.clinics;
                     if (!appState.adminPIN) {
                         appState.adminPIN = "1234";
                     }
@@ -397,6 +415,7 @@
 
         // 名簿の読み込み状態（loading: 読み込み中 / ready: 表示できる / error: 読み込めなかった）
         let staffStatus = "loading";
+        let staffFetching = false;
 
         // 見本の名前（テストネーム）ではない、実際の名簿かどうか
         function isRealRoster(staff) {
@@ -421,9 +440,11 @@
                 return;
             }
 
+            staffFetching = true;
             fetch(appState.gasURL)
                 .then(response => response.json())
                 .then(data => {
+                    staffFetching = false;
                     if (data.result === "success" && isRealRoster(data.staff)) {
                         appState.staff = data.staff;
                         saveStateToStorage();
@@ -434,6 +455,7 @@
                     refreshStaffListIfOpen();
                 })
                 .catch(err => {
+                    staffFetching = false;
                     console.log("名簿自動同期スキップ:", err);
                     if (staffStatus !== "ready") staffStatus = "error";
                     refreshStaffListIfOpen();
@@ -510,8 +532,9 @@
             const container = document.getElementById("staffListGrid");
             container.innerHTML = "";
 
-            // 名簿の読み込みが終わるまでは、見本の名前を出さずに待つ
-            if (staffStatus === "loading") {
+            // 名簿の読み込みが終わるまでは、見本の名前を出さずに待つ（古いキャッシュに未登録の医院を選んだ直後も待機する）
+            const cachedForClinic = appState.staff && appState.staff[clinicName];
+            if (staffStatus === "loading" || (staffFetching && (!cachedForClinic || cachedForClinic.length === 0))) {
                 container.innerHTML = `
                     <div class="col-span-full py-10 text-center text-slate-500 bg-white border border-slate-200 rounded-2xl">
                         <div class="w-8 h-8 border-4 border-slate-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-3"></div>
