@@ -53,6 +53,27 @@
             transform: translateX(3px);
             opacity: 1 !important;
         }
+        /* STEP 2〜4 選択院テーマカラー連動 */
+        .clinic-themed-card {
+            border-top-color: var(--active-clinic-color, #2563eb) !important;
+        }
+        .clinic-themed-badge {
+            background-color: var(--active-clinic-soft, #eff6ff) !important;
+            color: var(--active-clinic-color, #1d4ed8) !important;
+        }
+        .clinic-themed-text {
+            color: var(--active-clinic-color, #2563eb) !important;
+        }
+        .clinic-themed-dot::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background-color: var(--active-clinic-color, #2563eb);
+            vertical-align: -1px;
+            margin-right: 6px;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased">
@@ -558,9 +579,38 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        const CLINIC_THEMES = {
+            "山形院": { main: "#00428B", soft: "#DCE9F8" },
+            "所沢院": { main: "#0092FD", soft: "#D9EEFF" },
+            "仙台西口院": { main: "#009947", soft: "#D6F2E2" },
+            "仙台東口院": { main: "#840000", soft: "#F7DCDE" }
+        };
+
+        function applyClinicTheme(clinicName) {
+            const theme = CLINIC_THEMES[clinicName] || { main: "#2563eb", soft: "#eff6ff" };
+            const root = document.documentElement;
+            root.style.setProperty("--active-clinic-color", theme.main);
+            root.style.setProperty("--active-clinic-soft", theme.soft);
+            ["#step2 > div", "#step3 > div", "#step4 > div"].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) el.classList.add("clinic-themed-card");
+            });
+            ["#step2 .bg-blue-50.rounded-full", "#step4 .bg-blue-50.rounded-full"].forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) el.classList.add("clinic-themed-badge");
+            });
+            const header = document.getElementById("selectedClinicHeader");
+            if (header) header.classList.add("clinic-themed-text");
+            const summary = document.getElementById("summaryClinic");
+            if (summary) summary.classList.add("clinic-themed-text", "clinic-themed-dot");
+            const review = document.getElementById("reviewClinic");
+            if (review) review.classList.add("clinic-themed-text", "clinic-themed-dot");
+        }
+
         function selectClinic(clinicName) {
             currentSubmission.clinic = clinicName;
             document.getElementById("selectedClinicHeader").innerText = clinicName;
+            applyClinicTheme(clinicName);
             document.getElementById("staffSearchInput").value = "";
             renderStaffList(clinicName);
             goToStep(2);
